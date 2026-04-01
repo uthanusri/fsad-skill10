@@ -1,53 +1,47 @@
 package com.example.library_mvc;
 
+import java.util.*;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class CourseService {
 
-    private List<Course> courses = new ArrayList<>();
+    private Map<Integer, Course> courseMap = new HashMap<>();
 
     public List<Course> getAllCourses() {
-        return courses;
+        return new ArrayList<>(courseMap.values());
     }
 
     public Course getCourseById(int id) {
-        for (Course c : courses) {
-            if (c.getCourseId() == id) {
-                return c;
-            }
-        }
-        return null;
+        return courseMap.get(id);
     }
 
     public Course addCourse(Course course) {
-        courses.add(course);
+        courseMap.put(course.getCourseId(), course);
         return course;
     }
 
-    public Course updateCourse(int id, Course updatedCourse) {
-        for (Course c : courses) {
-            if (c.getCourseId() == id) {
-                c.setTitle(updatedCourse.getTitle());
-                c.setDuration(updatedCourse.getDuration());
-                c.setFee(updatedCourse.getFee());
-                return c;
-            }
+    public Course updateCourse(int id, Course course) {
+        if(courseMap.containsKey(id)) {
+            courseMap.put(id, course);
+            return course;
         }
         return null;
     }
 
     public boolean deleteCourse(int id) {
-        return courses.removeIf(c -> c.getCourseId() == id);
+        if(courseMap.containsKey(id)) {
+            courseMap.remove(id);
+            return true;
+        }
+        return false;
     }
 
-    public List<Course> searchByTitle(String title) {
+    public List<Course> searchByTitle(String title){
         List<Course> result = new ArrayList<>();
-        for (Course c : courses) {
-            if (c.getTitle().toLowerCase().contains(title.toLowerCase())) {
+
+        for(Course c : courseMap.values()){
+            if(c.getTitle().equalsIgnoreCase(title)){
                 result.add(c);
             }
         }
